@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is it working?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm, honest, clinical-kind. A pharmacist who tells you the truth about timelines.
+IDEA: the "what to expect" leaflet inside a skincare box, made personal and live.
+PICTURE: the expectation curve. Typical change over time, your day marked on it, your own ratings plotted against it.
+COLOUR and TYPE: Be Bodywise royal #005995 as the ground, sky #5395D4 as support, white sheets. Manrope throughout.
+LAYOUT: the app as one centred white sheet on royal, phone-width at every screen size.
+*/
+:root{
+  color-scheme:light dark;
+  --royal:#005995; --sky:#5395D4; --white:#ffffff;
+  --ground:light-dark(#005995,#03243b);
+  --sheet:light-dark(#ffffff,#0a1d2e);
+  --ink:light-dark(#0d2438,#e8f1fa);
+  --mute:light-dark(#566b7e,#9db3c7);
+  --mist:light-dark(#eaf2fa,#10293f);
+  --mist2:light-dark(#f5f9fd,#0d2336);
+  --line:light-dark(#d4e2ef,#1d3a54);
+  --accent:light-dark(#005995,#7fb3e6);
+  --accent-ink:light-dark(#ffffff,#03243b);
+  --sky-soft:light-dark(#d9e8f7,#173a5a);
+  --warn:light-dark(#8a4b00,#f2c07c);
+  --warn-bg:light-dark(#fff4e5,#3a2a12);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+
+.wrap{max-width:500px;margin:0 auto;padding:clamp(12px,4vw,40px) max(3vw,10px)}
+.foot{color:#fff;opacity:.75;font-size:13px;text-align:center;margin:16px 8px 0;line-height:1.5}
+
+/* ---------- app sheet ---------- */
+.app{background:var(--sheet);border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,20,40,.55)}
+.top{padding:22px 22px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;letter-spacing:-.01em;color:var(--accent);font-size:15px}
+.brand small{display:block;font-weight:500;color:var(--mute);font-size:13px;letter-spacing:0}
+.linkbtn{white-space:nowrap;background:none;border:0;color:var(--accent);font-weight:700;font-size:14px;padding:10px 4px;min-height:44px}
+.screen{padding:0 22px 24px}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:34px;font-weight:800;letter-spacing:-.025em}
+h2{font-size:22px;font-weight:800;letter-spacing:-.015em}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.lede{color:var(--mute);margin-top:8px}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.gap{display:grid;gap:14px}
+
+/* setup */
+.steps{display:flex;gap:6px;margin:18px 0 20px}
+.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--accent)}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--mist2);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;min-height:56px}
+.opt:hover{border-color:var(--sky)}
+.opt[aria-pressed=true]{border-color:var(--accent);background:var(--mist)}
+.opt .ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--sky-soft);display:grid;place-items:center;color:var(--accent)}
+.opt b{display:block;font-weight:700}
+.opt span.s{display:block;font-size:13px;color:var(--mute);line-height:1.4}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:800;padding:15px 18px;min-height:52px;font-size:16px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+input[type=date],input[type=text],input[type=number],textarea,select{width:100%;font-size:16px;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);min-height:48px}
+textarea{min-height:170px;resize:vertical;line-height:1.5}
+.samples{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1.5px solid var(--line);background:var(--sheet);border-radius:999px;padding:9px 14px;min-height:44px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* tabs */
+.tabs{display:flex;gap:4px;margin:0 22px 18px;padding:4px;background:var(--mist);border-radius:14px}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:10px 6px;min-height:44px;font-weight:700;font-size:14px;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--sheet);color:var(--accent);box-shadow:0 1px 3px rgba(0,30,60,.12)}
+
+/* today */
+.dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.daynum{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--accent)}
+.daynum small{font-size:16px;letter-spacing:0;color:var(--mute);font-weight:600;margin-left:6px}
+.fig{position:relative;height:210px;margin:14px -6px 4px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:3px;border-radius:2px;background:var(--sky);display:inline-block}
+.legend i.dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 7px)}
+.verdict{border-radius:20px;padding:18px;background:var(--mist);margin-top:16px}
+.verdict .tag{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--sheet);color:var(--accent);margin-bottom:10px}
+.verdict h2{font-size:24px}
+.verdict p{margin-top:8px}
+.verdict.warn{background:var(--warn-bg)}
+.verdict.warn .tag{color:var(--warn)}
+.verdict.good{background:var(--accent);color:var(--accent-ink)}
+.verdict.good .tag{background:rgba(255,255,255,.18);color:inherit}
+.verdict.good .mute{color:inherit;opacity:.85}
+.card{border:1.5px solid var(--line);border-radius:20px;padding:18px;margin-top:16px}
+.cue{font-size:14px;color:var(--mute);margin-top:4px}
+.usebtn{margin-top:14px}
+.usebtn.done{background:var(--mist);color:var(--accent)}
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:16px}
+.strip button{aspect-ratio:1;border-radius:8px;border:1.5px solid var(--line);background:var(--sheet);padding:0;font-size:11px;font-weight:700;color:var(--mute);min-height:0}
+.strip button.u{background:var(--sky);border-color:var(--sky);color:#fff}
+.strip button.t{border-color:var(--accent);border-width:2px}
+.strip button:disabled{opacity:.25;cursor:default}
+.stripcap{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.scale button{border:1.5px solid var(--line);background:var(--sheet);border-radius:12px;padding:10px 4px;min-height:64px;font-size:12.5px;font-weight:700;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.scale button[aria-pressed=true]{border-color:var(--accent);background:var(--mist);color:var(--accent)}
+.scale svg{width:22px;height:22px}
+@media(max-width:420px){.scale{grid-template-columns:repeat(3,minmax(0,1fr))}.strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.strip button{font-size:13px}}
+.stopbtn{margin-top:18px}
+.edit{background:none;border:0;color:var(--accent);font-weight:700;font-size:13px;padding:0 0 0 6px;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.alert{border-radius:20px;padding:18px;margin-top:16px;background:var(--accent);color:var(--accent-ink)}
+.alert p{margin-top:6px;opacity:.9}
+.alert .row{margin-top:14px}
+.alert .btn{background:var(--sheet);color:var(--accent)}
+.alert .btn.ghost{background:transparent;color:var(--accent-ink);border-color:rgba(255,255,255,.45)}
+a.btn{text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center}
+.packbar{height:10px;border-radius:6px;background:var(--mist);margin-top:14px;overflow:hidden}
+.packbar i{display:block;height:100%;background:var(--sky);border-radius:6px}
+.packcap{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.baseline{max-width:260px;margin:18px auto 0}
+.field{display:block;margin-top:14px}
+.field span{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+
+/* timeline */
+.ms{list-style:none;margin:16px 0 0;padding:0;position:relative}
+.ms:before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.ms li{position:relative;padding:0 0 20px 46px}
+.ms li:last-child{padding-bottom:0}
+.ms .node{position:absolute;left:6px;top:2px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--sheet)}
+.ms li.past .node{background:var(--sky);border-color:var(--sky)}
+.ms li.now .node{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 5px var(--sky-soft)}
+.ms .when{font-size:13px;font-weight:700;color:var(--accent)}
+.ms p{color:var(--mute);margin-top:2px}
+.fit{background:var(--mist);border-radius:16px;padding:16px;margin-top:18px}
+.fit h3{margin-bottom:6px}
+.note{font-size:13px;color:var(--mute);margin-top:16px;line-height:1.5}
+
+/* photos */
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.slot{position:relative;aspect-ratio:3/4;border:1.5px dashed var(--line);border-radius:16px;background:var(--mist2);display:grid;place-items:center;text-align:center;padding:10px;overflow:hidden;cursor:pointer}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .lbl{position:absolute;left:8px;top:8px;background:rgba(0,40,70,.75);color:#fff;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;z-index:2}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:3}
+.compare{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;margin-top:14px;background:var(--mist)}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.compare .after{clip-path:inset(0 0 0 50%)}
+.compare .bar{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;transform:translateX(-50%);box-shadow:0 0 6px rgba(0,0,0,.3);pointer-events:none}
+.compare .tagl,.compare .tagr{position:absolute;top:10px;background:rgba(0,40,70,.75);color:#fff;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px}
+.compare .tagl{left:10px}.compare .tagr{right:10px}
+input[type=range]{width:100%;accent-color:var(--accent);margin-top:10px;min-height:44px}
+.tips{margin:12px 0 0;padding-left:20px;color:var(--mute)}
+.tips li{margin-top:4px}
+
+/* sheet / modal */
+.overlay{position:fixed;inset:0;background:rgba(0,25,45,.55);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+.overlay.open{display:flex}
+.modal{background:var(--sheet);border-radius:24px;width:100%;max-width:480px;max-height:calc(100vh - 24px);overflow:auto;padding:22px}
+@media(min-width:700px){.overlay{align-items:center}}
+.reply{margin-top:16px;border-radius:16px;padding:16px;background:var(--mist)}
+.reply.warn{background:var(--warn-bg)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:var(--sheet);padding:12px 18px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(prefers-reduced-motion:no-preference){.today-dot{animation:pulse 2.2s ease-out infinite}}
+@keyframes pulse{0%{r:6}50%{r:9}100%{r:6}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="app" aria-label="Results companion app">
+    <div class="top">
+      <div class="brand">Is it working?<small>A results companion for Be Bodywise</small></div>
+      <button class="linkbtn" id="resetBtn" hidden>Start over</button>
+    </div>
+    <div id="view"></div>
+  </main>
+
+  <p class="foot">Timelines are general estimates, not Be Bodywise claims. Always follow your product label. Your data stays on this device. Concept app, not an official Be Bodywise product.</p>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- data ---------- */
+const ICON={
+  rollon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="8" y="8" width="8" height="13" rx="2.5"/><circle cx="12" cy="5" r="3"/></svg>',
+  serum:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3h4v4l2 2v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9l2-2z"/><path d="M8 13h8"/></svg>',
+  wash:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 7h6l1 3v9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-9z"/><path d="M11 7V4h4"/><circle cx="18.5" cy="5.5" r="1.3"/><circle cx="20" cy="9" r=".9"/></svg>',
+  other:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="6" width="14" height="15" rx="3"/><path d="M9 3h6v3H9z"/></svg>'
+};
+const P={
+  rollon:{name:'Underarm roll-on',pack:60,sub:'For darker or uneven underarms',concerns:{
+    tone:{label:'Darker underarms',E:28,W:56,look:'underarm tone',fit:'Pigmentation fades as skin renews, which takes about four weeks per cycle. Most people need at least two cycles before judging. Shaving and friction can keep re-darkening the area, so note any change in your hair-removal routine.'},
+    even:{label:'Uneven, patchy tone',E:28,W:56,look:'how even your tone is',fit:'Patchy tone usually evens out slowly and unevenly. Compare photos in the same light rather than relying on the mirror day to day.'},
+    fresh:{label:'Freshness and odour',E:1,W:14,look:'freshness through the day',fit:'Freshness is something you can feel within days. If you are mainly hoping for lightening, choose that concern instead so the timeline fits.'}
+  }},
+  serum:{name:'Hair growth serum',pack:60,sub:'For hair fall, thinning or baby hairs',concerns:{
+    fall:{label:'Hair fall',E:42,W:90,look:'hair fall in your brush or drain',fit:'Hair grows in cycles, so less shedding usually shows first, and new growth takes months. If hair fall started after an illness, a medical treatment or childbirth, it often settles over several months; a doctor can tell you what to expect for your situation.'},
+    thin:{label:'Thinning patches',E:56,W:120,look:'density at your parting',fit:'Visible density changes are among the slowest results in hair care. Take photos of the same patch, under the same light, once a week.'},
+    baby:{label:'Baby hairs and hairline',E:56,W:90,look:'baby hairs along your hairline',fit:'New baby hairs are short and fine at first. A close-up photo of the hairline shows them earlier than the mirror does.'}
+  }},
+  wash:{name:'Salicylic acid body wash',pack:40,sub:'For body acne, bumps or prevention',concerns:{
+    acne:{label:'Body acne',E:21,W:42,look:'spots on your back or chest',fit:'Salicylic acid works on clogged pores, so fewer new breakouts usually show before old marks fade. Leave the lather on for a minute before rinsing.'},
+    bumps:{label:'Tiny rough bumps',E:28,W:56,look:'skin roughness and bumps',fit:'Rough, tiny bumps (often on arms and thighs) are frequently slow to change and may need more than a wash-off product. If nothing changes after a fair test, it is worth asking a dermatologist what the bumps are.'},
+    prevent:{label:'Prevention and a clean feel',E:7,W:28,look:'new spots appearing',fit:'With prevention, success means nothing new appears. Rate how often you get new spots, not whether skin looks different.'}
+  }},
+  other:{name:'Another Be Bodywise product',pack:45,sub:'Skin, hair or body care',concerns:{
+    gen:{label:'A visible change',E:28,W:56,look:'the change you are hoping for',fit:'For most skin and hair products, a fair test is regular use for six to eight weeks. Check the product label for its own guidance.'}
+  }}
+};
+const ANCHORS=['After my shower','With my night routine','After brushing my teeth','When I get dressed'];
+const SCALE=[
+  {v:-1,l:'Worse or irritated',d:'M6 15c1.5-2 4-3 6-3s4.5 1 6 3'},
+  {v:0,l:'No change',d:'M7 14h10'},
+  {v:.5,l:'Hard to say',d:'M7 14c2-1 3 1 5 0s3-1 5 0'},
+  {v:1,l:'A little better',d:'M7 13c1.5 1.5 3 2 5 2s3.5-.5 5-2'},
+  {v:2,l:'Clearly better',d:'M6 12c1.5 3 4 4.5 6 4.5s4.5-1.5 6-4.5'}
+];
+
+/* ---------- dates (local) ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const diff=(a,b)=>Math.round((b-a)/864e5);
+
+/* ---------- state ---------- */
+const SKEY='bbw-results-companion-v2';
+let S=null, setup={step:0}, tab='today';
+const load=()=>{try{const r=localStorage.getItem(SKEY);if(r)S=JSON.parse(r)}catch(e){S=null}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
+const photoKey=()=>SKEY+'-photos';
+let photos={};
+const loadPhotos=()=>{try{photos=JSON.parse(localStorage.getItem(photoKey())||'{}')}catch(e){photos={}}};
+const savePhotos=()=>{try{localStorage.setItem(photoKey(),JSON.stringify(photos));return true}catch(e){return false}};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const view=document.getElementById('view');
+const toastEl=document.getElementById('toast');
+let tt;const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),1800)};
+
+/* ---------- derived ---------- */
+function info(){
+  const p=P[S.product],c=p.concerns[S.concern];
+  const start=parse(S.start),t=today();
+  const day=Math.max(1,diff(start,t)+1);
+  const uk=Object.keys(S.used).sort();let first=S.created||S.start;if(uk.length&&uk[0]<first)first=uk[0];if(first<S.start)first=S.start;
+  const n=Math.max(1,Math.min(14,diff(parse(first),t)+1));
+  let used=0;for(let i=0;i<n;i++){if(S.used[key(addDays(t,-i))])used++}
+  const rk=Object.keys(S.ratings).sort();
+  const last=rk.length?{date:rk[rk.length-1],v:S.ratings[rk[rk.length-1]]}:null;
+  return {p,c,start,t,day,n,used,cons:n?used/n:0,last,E:c.E,W:c.W};
+}
+function verdict(I){
+  const {day,E,W,used,n,cons,last}=I, r=last?last.v:null;
+  const fair=n>=5&&cons<.6;
+  if(r===-1) return {k:'warn',tag:'Pause',title:'Stop and check your skin',body:'You marked it as worse or irritated. Stop using it and rinse the area. If redness, burning or itching continues, talk to a doctor or pharmacist before trying again.'};
+  if(day<E){
+    return {k:'',tag:'Day '+day+' of about '+W,title:'Too early to judge',body:'Most people see no visible change before about day '+E+'. Seeing nothing yet is normal, not a sign it is failing.'+(fair?' One thing to work on: you used it '+used+' of the last '+n+' days.':' Keep your routine and rate it once a week.')};
+  }
+  if(fair) return {k:'warn',tag:'Routine',title:'Make the test fair first',body:'You used it '+used+' of the last '+n+' days. A product can\'t be judged on patchy use. Aim for at least 5 days a week for the next two weeks, then look again.'};
+  if(day<W){
+    if(r!==null&&r>=1) return {k:'good',tag:'Signs showing',title:'Early signs. Keep going.',body:'You are seeing change inside the usual window (day '+E+' to '+W+'). Stay consistent; changes usually build from here.'};
+    return {k:'',tag:'In the window',title:'Changes may start showing now',body:'If results come, they usually appear between day '+E+' and day '+W+'. No change yet is still within range. Rate it weekly against your Day 1 photo.'};
+  }
+  if(r!==null&&r>=1) return {k:'good',tag:'Decision point',title:'It\'s working for you',body:'After a fair test you are seeing real change. Keep the routine going and reorder before you run out, so the habit doesn\'t break.'};
+  if(r===0) return {k:'warn',tag:'Decision point',title:'It may not suit this concern',body:'You gave it '+day+' days of regular use and saw no change. That is a real answer, not user error. It is reasonable to stop. Tell the brand why so they can suggest something that fits.'};
+  return {k:'',tag:'Decision point',title:'Time to compare honestly',body:'You have given it a fair test. Put your Day 1 photo next to today and rate what you see. That answer decides whether to continue.'};
+}
+
+/* ---------- setup flow ---------- */
+function renderSetup(){
+  document.getElementById('resetBtn').hidden=true;
+  const s=setup;const st=[0,1,2,3,4].map(i=>'<i class="'+(i<=s.step?'on':'')+'"></i>').join('');
+  let h='<div class="screen"><div class="steps" aria-hidden="true">'+st+'</div>';
+  if(s.step===0){
+    h+='<h1>Find out if your product is really working.</h1><p class="lede">Get an honest timeline for your concern, a two-tap weekly check-in and a clear answer on when to decide.</p><p class="lede"><b>Which product are you using?</b></p><div class="opts">'+
+      Object.entries(P).map(([k,p])=>'<button class="opt" data-prod="'+k+'" aria-pressed="'+(s.product===k)+'"><span class="ic">'+ICON[k]+'</span><span><b>'+p.name+'</b><span class="s">'+p.sub+'</span></span></button>').join('')+
+      '</div><div class="samples"><h3>See it in action first</h3><p class="mute small">Open an example journey to see how check-ins and verdicts work.</p><div class="chips">'+
+      SAMPLES.map((x,i)=>'<button class="chip" data-sample="'+i+'">'+x.label+'</button>').join('')+'</div></div>';
+  }else if(s.step===1){
+    const p=P[s.product];
+    h+='<h2>What are you hoping it changes?</h2><p class="lede">The same product works on different timelines depending on what you want from it.</p><div class="opts">'+
+      Object.entries(p.concerns).map(([k,c])=>'<button class="opt" data-con="'+k+'" aria-pressed="'+(s.concern===k)+'"><span><b>'+c.label+'</b><span class="s">Fair test: about '+Math.round(c.W/7)+' weeks</span></span></button>').join('')+
+      '</div><div class="row" style="margin-top:20px"><button class="btn ghost" data-back>Back</button></div>';
+  }else if(s.step===2){
+    const t=today();const opts=[[0,'Today'],[7,'A week ago'],[14,'Two weeks ago'],[30,'About a month ago']];
+    h+='<h2>When did you start?</h2><p class="lede">So we can tell you which day you are on.</p><div class="chips" style="margin-top:16px">'+
+      opts.map(([n,l])=>'<button class="chip" data-ago="'+n+'" aria-pressed="'+(s.start===key(addDays(t,-n)))+'">'+l+'</button>').join('')+
+      '</div><label class="small mute" for="startDate" style="display:block;margin-top:16px">Or pick the date</label><input type="date" id="startDate" max="'+key(t)+'" value="'+(s.start||'')+'">'+
+      '<div class="row" style="margin-top:20px"><button class="btn ghost" data-back>Back</button><button class="btn" data-next '+(s.start?'':'disabled')+'>Continue</button></div>';
+  }else if(s.step===3){
+    h+='<h2>Tie it to something you already do</h2><p class="lede">People forget leave-on products that have no fixed moment. Pick a cue, and we\'ll show it at every check-in.</p><div class="opts">'+
+      ANCHORS.map(a=>'<button class="opt" data-anchor="'+esc(a)+'" aria-pressed="'+(s.anchor===a)+'"><span><b>'+esc(a)+'</b></span></button>').join('')+
+      '</div><label class="small mute" for="anchorOwn" style="display:block;margin-top:14px">Or write your own</label><input type="text" id="anchorOwn" maxlength="40" placeholder="e.g. Before bed, after skincare" value="'+(s.anchor&&!ANCHORS.includes(s.anchor)?esc(s.anchor):'')+'">'+
+      '<div class="row" style="margin-top:20px"><button class="btn ghost" data-back>Back</button><button class="btn" data-next '+(s.anchor?'':'disabled')+'>Continue</button></div>';
+  }else{
+    const d1=s.start===key(today());const lab=d1?'Day 1':'Day '+(diff(parse(s.start),today())+1);
+    h+='<h2>'+(d1?'Take your Day 1 photo':'Take your starting photo')+'</h2><p class="lede">Every rating you make later is compared against this photo. Without it, slow changes are very hard to see.</p>'+
+      '<div class="baseline"><label class="slot"><span class="lbl">'+lab+'</span>'+(s.photo?'<img alt="Starting photo" src="'+s.photo+'">':'<span class="mute small">Tap to take or<br>choose a photo</span>')+'<input type="file" accept="image/*" capture="environment" data-slot="setup" aria-label="Add starting photo"></label></div>'+
+      '<ul class="tips"><li>Photograph the area you are treating, before applying the product</li><li>Use a spot and light you can repeat every week</li></ul>'+
+      '<p class="note">Your photo stays on this device. It is never uploaded.</p>'+
+      '<div class="row" style="margin-top:20px"><button class="btn ghost" data-back>Back</button><button class="btn" data-finish '+(s.photo?'':'disabled')+'>Start tracking</button></div>'+
+      (s.photo?'':'<button class="linkbtn" data-finish style="display:block;margin:6px auto 0">Skip for now</button>');
+  }
+  view.innerHTML=h+'</div>';
+}
+view.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(!S){
+    if(b.dataset.prod){setup.product=b.dataset.prod;setup.concern=null;setup.step=1;renderSetup();return}
+    if(b.dataset.con){setup.concern=b.dataset.con;setup.step=2;renderSetup();return}
+    if(b.dataset.ago!==undefined){setup.start=key(addDays(today(),-Number(b.dataset.ago)));renderSetup();return}
+    if(b.dataset.anchor){setup.anchor=b.dataset.anchor;renderSetup();return}
+    if(b.hasAttribute('data-back')){setup.step--;renderSetup();return}
+    if(b.hasAttribute('data-next')){setup.step++;renderSetup();return}
+    if(b.hasAttribute('data-finish')){S={product:setup.product,concern:setup.concern,start:setup.start,created:key(today()),anchor:setup.anchor,used:{},ratings:{}};photos={};if(setup.photo){photos.first=setup.photo;photos.firstDay=diff(parse(setup.start),today())+1}savePhotos();save();tab='today';render();window.scrollTo({top:0});return}
+    if(b.dataset.sample!==undefined){loadSample(+b.dataset.sample);return}
+    return;
+  }
+  if(b.dataset.tab){tab=b.dataset.tab;render();return}
+  if(b.hasAttribute('data-use')){const k=key(today());if(S.used[k])delete S.used[k];else S.used[k]=1;save();render();toast(S.used[k]?'Logged for today':'Removed today\'s log');return}
+  if(b.dataset.day){const k=b.dataset.day;if(S.used[k])delete S.used[k];else S.used[k]=1;save();render();return}
+  if(b.dataset.rate!==undefined){S.ratings[key(today())]=Number(b.dataset.rate);save();render();toast('Rating saved');return}
+  if(b.hasAttribute('data-stop')){openStop();return}
+  if(b.hasAttribute('data-edit')){openEdit();return}
+  if(b.dataset.remind){S.remindOn=b.dataset.remind;save();render();toast('Reminder set for '+fmt(parse(S.remindOn)));return}
+  if(b.hasAttribute('data-unremind')){delete S.remindOn;save();render();toast('Reminder cancelled');return}
+  if(b.hasAttribute('data-ordered')){delete S.remindOn;save();render();toast('Nice. Tap "I\'ve opened a new pack" when it arrives.');return}
+  if(b.hasAttribute('data-newpack')){S.packStart=key(today());delete S.remindOn;save();render();toast('New pack started');return}
+  if(b.dataset.gotab){tab=b.dataset.gotab;render();window.scrollTo({top:0,behavior:'smooth'});return}
+});
+view.addEventListener('change',e=>{
+  if(!S&&e.target.id==='startDate'&&e.target.value){const v=e.target.value;setup.start=v>key(today())?key(today()):v;renderSetup()}
+  if(e.target.dataset.slot){const f=e.target.files&&e.target.files[0];if(!f)return;
+    if(!S)processImage(f,u=>{setup.photo=u;renderSetup()});
+    else processImage(f,u=>{photos[e.target.dataset.slot]=u;if(e.target.dataset.slot==='first')photos.firstDay=info().day;const ok=savePhotos();render();toast(ok?'Photo saved':'Photo added for this visit only')})}
+});
+view.addEventListener('input',e=>{
+  if(!S&&e.target.id==='anchorOwn'){const v=e.target.value.trim();setup.anchor=v||null;view.querySelectorAll('[data-anchor]').forEach(x=>x.setAttribute('aria-pressed','false'));const f=view.querySelector('[data-next]');if(f)f.disabled=!v}
+  if(S&&e.target.id==='cmp'){const a=view.querySelector('.compare .after'),bar=view.querySelector('.compare .bar');a.style.clipPath='inset(0 0 0 '+e.target.value+'%)';bar.style.left=e.target.value+'%'}
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  openModal('<h2 id="mTitle">Start over?</h2><p class="lede">This clears your product, check-ins and photos from this device.</p><div class="row" style="margin-top:20px"><button class="btn ghost" data-close>Keep my data</button><button class="btn" id="doReset">Clear and start over</button></div>');
+  document.getElementById('doReset').onclick=()=>{S=null;photos={};try{localStorage.removeItem(SKEY);localStorage.removeItem(photoKey())}catch(e){}setup={step:0};closeModal();render()};
+});
+
+/* ---------- samples ---------- */
+const SAMPLES=[
+  {label:'Day 9, roll-on, no change yet',make:t=>{const s={product:'rollon',concern:'tone',start:key(addDays(t,-8)),anchor:'After my shower',used:{},ratings:{}};for(let i=0;i<9;i++)s.used[key(addDays(t,-i))]=1;s.ratings[key(addDays(t,-2))]=0;return s}},
+  {label:'Day 24, serum, patchy use',make:t=>{const s={product:'serum',concern:'baby',start:key(addDays(t,-23)),anchor:'With my night routine',used:{},ratings:{}};[0,1,4,5,8,10,12,13,16,17,20,21,23].forEach(i=>s.used[key(addDays(t,-i))]=1);s.ratings[key(addDays(t,-16))]=0;s.ratings[key(addDays(t,-9))]=.5;s.ratings[key(addDays(t,-2))]=.5;return s}},
+  {label:'Day 60, body wash, flat results',make:t=>{const s={product:'wash',concern:'bumps',start:key(addDays(t,-59)),anchor:'After my shower',used:{},ratings:{}};for(let i=0;i<60;i++)if(i%9!==4)s.used[key(addDays(t,-i))]=1;[52,45,38,31,24,17,10,3].forEach((d,j)=>s.ratings[key(addDays(t,-d))]=j===2||j===5?.5:0);return s}},
+  {label:'Day 35, body wash, improving',make:t=>{const s={product:'wash',concern:'acne',start:key(addDays(t,-34)),anchor:'After my shower',used:{},ratings:{}};for(let i=0;i<35;i++)if(i%11!==6)s.used[key(addDays(t,-i))]=1;[[28,0],[21,0],[14,.5],[7,1],[0,1]].forEach(([d,v])=>s.ratings[key(addDays(t,-d))]=v);return s}}
+];
+function loadSample(i){S=SAMPLES[i].make(today());S.sample=true;photos={};save();savePhotos();tab='today';render();toast('Example journey loaded');window.scrollTo({top:0})}
+
+/* ---------- main ---------- */
+function render(){
+  if(!S){renderSetup();return}
+  document.getElementById('resetBtn').hidden=false;
+  const tabs=[['today','Today'],['timeline','Timeline'],['photos','Photos']];
+  view.innerHTML='<div class="tabs" role="tablist">'+tabs.map(([k,l])=>'<button role="tab" data-tab="'+k+'" aria-selected="'+(tab===k)+'">'+l+'</button>').join('')+'</div><div class="screen">'+
+    (tab==='today'?today_():tab==='timeline'?timeline_():photos_())+'</div>';
+  if(tab==='today')drawCurve();
+}
+function today_(){
+  const I=info(),V=verdict(I),tk=key(I.t),usedToday=!!S.used[tk],rToday=S.ratings[tk];
+  const lastAgo=I.last?diff(parse(I.last.date),I.t):null;
+  const strip=[];for(let i=13;i>=0;i--){const d=addDays(I.t,-i),k=key(d),before=d<I.start;
+    strip.push('<button data-day="'+k+'" class="'+(S.used[k]?'u ':'')+(i===0?'t':'')+'" '+(before?'disabled':'')+' aria-label="'+d.toDateString()+(S.used[k]?', used':', not logged')+'">'+d.getDate()+'</button>')}
+  const due=lastAgo===null||lastAgo>=7;
+  return (S.sample?'<p class="small mute" style="margin-bottom:10px">Example journey. Tap Start over to track your own product.</p>':'')+
+  remindBanner(I)+'<div class="dayhead"><div><div class="mute small">'+esc(I.p.name)+' · '+esc(I.c.label)+'<button class="edit" data-edit>Edit</button></div><div class="daynum">Day '+I.day+'<small>Fair test: '+I.W+' days</small></div></div></div>'+
+  '<div class="fig" id="fig"><svg id="curve" role="img" aria-label="Typical change curve with your ratings"></svg></div>'+
+  '<div class="legend"><span><i></i>Typical pattern</span><span><i class="dot"></i>Your weekly ratings</span><span><i class="dash"></i>Today</span></div>'+
+  '<section class="verdict '+V.k+'" aria-live="polite"><span class="tag">'+esc(V.tag)+'</span><h2>'+esc(V.title)+'</h2><p>'+esc(V.body)+'</p></section>'+
+  (V.k==='good'?reorderCard(I):'')+
+  (!photos.first&&!S.sample?'<section class="card"><h3>Add your starting photo</h3><p class="cue">Take one today so your weekly ratings have something to compare against.</p><button class="btn ghost" style="margin-top:12px" data-gotab="photos">Take starting photo</button></section>':'')+
+  '<section class="card"><h3>Did you use it today?</h3><p class="cue">Your cue: '+esc(S.anchor)+'</p><button class="btn usebtn '+(usedToday?'done':'')+'" data-use>'+(usedToday?'Logged for today. Tap to undo':'Yes, I used it today')+'</button>'+
+  '<div class="strip">'+strip.join('')+'</div><div class="stripcap"><span>Tap any day you missed logging.</span><span>'+I.used+' of '+I.n+' day'+(I.n===1?'':'s')+'</span></div></section>'+
+  '<section class="card"><h3>Compared with '+baseName()+', any change in '+esc(I.c.look)+'?</h3><p class="cue">'+(rToday!==undefined?'Saved for today. You can change it.':due?'Rate once a week. Daily changes are too small to see.':'Last rated '+lastAgo+' day'+(lastAgo===1?'':'s')+' ago. Next rating due in '+(7-lastAgo)+' day'+(7-lastAgo===1?'':'s')+'.')+'</p>'+
+  '<div class="scale">'+SCALE.map(x=>'<button data-rate="'+x.v+'" aria-pressed="'+(rToday===x.v)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10" stroke-width="1.6"/><path d="'+x.d+'"/></svg>'+x.l+'</button>').join('')+'</div>'+
+  '<button class="linkbtn" data-gotab="photos">Compare your photos first</button></section>'+
+  '<button class="btn ghost stopbtn" data-stop>Thinking of stopping?</button>';
+}
+function drawCurve(){
+  const s=document.getElementById('curve');if(!s)return;
+  const draw=()=>{
+    if(!S||!s.isConnected)return;
+    const I=info(),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+    const css=getComputedStyle(document.documentElement);
+    const max=Math.max(Math.round(I.W*1.2),I.day+5);
+    const L=W<420?6:76,R=8,T=22,B=26;
+    const x=d=>L+(W-L-R)*(d/max), y=v=>T+(H-T-B)*(1-(v+1)/3.2);
+    const mid=(I.E+I.W)/2,k=6/(I.W-I.E+1);
+    const f=d=>-0.0+1.7/(1+Math.exp(-k*(d-mid)))-1.7/(1+Math.exp(k*mid));
+    let path='';for(let d=0;d<=max;d+=max/80)path+=(path?'L':'M')+x(d).toFixed(1)+','+y(f(d)).toFixed(1);
+    const zones=[[0,I.E,'Too early'],[I.E,I.W,'Signs may appear'],[I.W,max,'Decide']];
+    const fills=['var(--mist2)','var(--mist)','var(--sky-soft)'];
+    let g=zones.map((z,i)=>'<rect x="'+x(z[0])+'" y="'+T+'" width="'+Math.max(0,x(z[1])-x(z[0]))+'" height="'+(H-T-B)+'" fill="'+fills[i]+'"/>').join('');
+    g+=zones.map(z=>{const w=x(z[1])-x(z[0]);return w>46?'<text x="'+(x(z[0])+6)+'" y="'+(H-8)+'" font-size="12" font-weight="600" fill="var(--mute)">'+z[2]+'</text>':''}).join('');
+    if(L>40)[[2,'Clearly better'],[1,'A little'],[0,'No change'],[-1,'Worse']].forEach(([v,l])=>{g+='<text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--mute)">'+l+'</text><line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="1"/>'});
+    else [[2,'Clearly better'],[0,'No change']].forEach(([v,l])=>{g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L+4)+'" y="'+(y(v)-5)+'" font-size="12" fill="var(--mute)">'+l+'</text>'});
+    g+='<path d="'+path+'" fill="none" stroke="var(--sky)" stroke-width="3" stroke-linecap="round"/>';
+    const tx=x(I.day-.5);
+    g+='<line x1="'+tx+'" x2="'+tx+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+    const pts=Object.entries(S.ratings).map(([d,v])=>({d:diff(I.start,parse(d))+1,v})).filter(p=>p.d>=1).sort((a,b)=>a.d-b.d);
+    if(pts.length>1)g+='<path d="'+pts.map((p,i)=>(i?'L':'M')+x(p.d-.5)+','+y(p.v)).join('')+'" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity=".5"/>';
+    g+=pts.map(p=>'<circle cx="'+x(p.d-.5)+'" cy="'+y(p.v)+'" r="5.5" fill="var(--accent)" stroke="var(--sheet)" stroke-width="2"/>').join('');
+    const lx=Math.min(Math.max(tx,L+22),W-R-22);g+='<text x="'+lx+'" y="'+(T-7)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">Today</text><circle class="today-dot" cx="'+tx+'" cy="'+(H-B)+'" r="6" fill="var(--accent)"/>';
+    s.innerHTML=g;
+  };
+  draw();
+  if(window._ro)window._ro.disconnect();
+  window._ro=new ResizeObserver(draw);window._ro.observe(s);
+}
+function timeline_(){
+  const I=info(),{E,W}=I,mid=Math.round((E+W)/2);
+  const ms=[
+    [1,'Day 1','Take a baseline photo','Same spot, same light. This is what every later rating compares against.'],
+    [Math.min(7,Math.max(2,E-1)),'Day '+Math.min(7,Math.max(2,E-1)),'Judge the routine, not the result','Has it fit into your day? Texture, feel and smell are all you can judge this early.'],
+    [E,'Day '+E,'Earliest visible change','Around here, some people start noticing a change in '+I.c.look+'. Many don\'t yet, and that is still normal.'],
+    [mid,'Day '+mid,'Compare photos side by side','Put Day 1 next to today. Small changes are easier to see in photos than in the mirror.'],
+    [W,'Day '+W,'Fair decision point','After this many days of regular use, it is fair to decide whether to continue.']
+  ].filter((m,i,a)=>i===0||m[0]>a[i-1][0]);
+  return '<h2>What to expect, and when</h2><p class="lede">'+esc(I.p.name)+' for '+esc(I.c.label.toLowerCase())+'. You are on day '+I.day+'.</p>'+
+  '<ol class="ms">'+ms.map((m,i)=>{const nx=ms[i+1]?ms[i+1][0]:Infinity;const cls=I.day>=nx?'past':I.day>=m[0]?'now':'';return '<li class="'+cls+'"><span class="node"></span><div class="when">'+m[1]+(cls==='now'?' · you are here':'')+'</div><h3>'+m[2]+'</h3><p>'+m[3]+'</p></li>'}).join('')+'</ol>'+
+  '<div class="fit"><h3>Is this the right product for your concern?</h3><p>'+esc(I.c.fit)+'</p></div>'+
+  '<p class="note">These timelines are general estimates to help you judge fairly. They are not Be Bodywise claims. Always follow your product label.</p>';
+}
+const baseName=()=>photos.first&&photos.firstDay>1?'Day '+photos.firstDay:'Day 1';
+const fmt=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+function photos_(){
+  const has=photos.first&&photos.now;
+  const slot=(k,l)=>'<label class="slot"><span class="lbl">'+l+'</span>'+(photos[k]?'<img alt="'+l+' photo" src="'+photos[k]+'">':'<span class="mute small">Tap to add<br>'+l.toLowerCase()+' photo</span>')+'<input type="file" accept="image/*" capture="environment" data-slot="'+k+'" aria-label="Add '+l+' photo"></label>';
+  return '<h2>Same-spot photos</h2><p class="lede">Memory is a poor judge of slow change. Two photos taken the same way are a fair one.</p>'+
+  '<div class="slots">'+slot('first',baseName())+slot('now','Now')+'</div>'+
+  (has?'<div class="compare"><img alt="Day 1" src="'+photos.first+'"><img class="after" alt="Now" src="'+photos.now+'"><span class="bar"></span><span class="tagl">'+baseName()+'</span><span class="tagr">Now</span></div><label class="small mute" for="cmp" style="display:block;margin-top:8px">Drag to compare</label><input type="range" id="cmp" min="0" max="100" value="50">':'<p class="note">Add both photos to compare them with a slider.</p>')+
+  '<h3 style="margin-top:22px">For a fair comparison</h3><ul class="tips"><li>Same room and time of day, lights on, no flash</li><li>Same distance and angle; mark where you stand</li><li>Before applying the product</li></ul>'+
+  '<p class="note">Photos stay on this device only. They are never uploaded.</p>'+
+  '<button class="btn" style="margin-top:18px" data-gotab="today">Rate what you see</button>';
+}
+function processImage(f,cb){
+  const rd=new FileReader();
+  rd.onload=()=>{const img=new Image();img.onload=()=>{
+    const m=520,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72));
+  };img.onerror=()=>toast('That file could not be opened as an image');img.src=rd.result};
+  rd.readAsDataURL(f);
+}
+
+/* ---------- reorder ---------- */
+function packInfo(I){
+  const size=S.packUses||I.p.pack;const ps=S.packStart&&S.packStart>S.start?S.packStart:S.start;const tk=key(I.t);
+  const usedSince=Object.keys(S.used).filter(k=>k>=ps&&k<=tk).length;
+  const rate=Math.max(.15,I.cons);const left=Math.max(0,size-usedSince);
+  const daysLeft=Math.round(left/rate);const runOut=addDays(I.t,daysLeft);const orderBy=addDays(runOut,-5);
+  return {size,usedSince,left,daysLeft,runOut,orderBy,week:Math.round(rate*7)};
+}
+function reorderCard(I){
+  const k=packInfo(I),tk=key(I.t),pct=Math.round(100*k.left/k.size);
+  let body;
+  if(k.left===0)body='By your log, this pack is finished or nearly finished. Reorder now so your routine doesn\'t break while it\'s working.';
+  else body='At your pace (about '+k.week+' uses a week), you have roughly '+k.left+' uses left. That runs out around <b>'+fmt(k.runOut)+'</b>. Order by <b>'+(k.orderBy<=I.t?'today':fmt(k.orderBy))+'</b> to allow for delivery.';
+  let act;
+  if(S.remindOn&&S.remindOn>tk)act='<p class="cue">Reminder set for '+fmt(parse(S.remindOn))+'. You\'ll see it here when you open the app. <button class="edit" data-unremind>Cancel</button></p>';
+  else if(!S.remindOn&&k.orderBy>I.t&&k.left>0)act='<button class="btn" data-remind="'+key(k.orderBy)+'">Remind me on '+fmt(k.orderBy)+'</button>';
+  else act='<a class="btn" href="https://bebodywise.com" target="_blank" rel="noopener">Reorder on bebodywise.com</a>';
+  return '<section class="card"><h3>Reorder before you run out</h3><p class="cue">'+body+'</p>'+
+    '<div class="packbar" aria-hidden="true"><i style="width:'+pct+'%"></i></div><div class="packcap"><span>'+k.usedSince+' of about '+k.size+' uses</span><span>'+pct+'% left</span></div>'+
+    '<div style="margin-top:14px">'+act+'</div>'+
+    '<button class="linkbtn" data-newpack>I\'ve opened a new pack</button><p class="small mute">Pack size is an estimate. Change it with Edit.</p></section>';
+}
+function remindBanner(I){
+  if(!S.remindOn||S.remindOn>key(I.t))return '';
+  return '<section class="alert" style="margin:0 0 16px"><h3>Time to reorder your '+esc(I.p.name.toLowerCase())+'</h3><p>It\'s working for you, and your pack runs low in about 5 days. Order now so you don\'t miss days.</p><div class="row"><a class="btn" href="https://bebodywise.com" target="_blank" rel="noopener">Reorder now</a><button class="btn ghost" data-ordered>I\'ve ordered</button></div></section>';
+}
+
+/* ---------- edit setup ---------- */
+function openEdit(){
+  const conOpts=pk=>Object.entries(P[pk].concerns).map(([k,c])=>'<option value="'+k+'"'+(k===S.concern&&pk===S.product?' selected':'')+'>'+c.label+'</option>').join('');
+  openModal('<h2 id="mTitle">Edit your setup</h2><p class="lede">Your check-ins, ratings and photos are kept.</p>'+
+    '<label class="field"><span>Product</span><select id="eProd">'+Object.entries(P).map(([k,p])=>'<option value="'+k+'"'+(k===S.product?' selected':'')+'>'+p.name+'</option>').join('')+'</select></label>'+
+    '<label class="field"><span>What you hope it changes</span><select id="eCon">'+conOpts(S.product)+'</select></label>'+
+    '<label class="field"><span>Start date</span><input type="date" id="eStart" max="'+key(today())+'" value="'+S.start+'"></label>'+
+    '<label class="field"><span>Your cue</span><input type="text" id="eCue" maxlength="40" value="'+esc(S.anchor)+'"></label>'+
+    '<label class="field"><span>Uses per pack (estimate)</span><input type="number" id="ePack" min="5" max="400" inputmode="numeric" value="'+(S.packUses||P[S.product].pack)+'"></label>'+
+    '<p class="small" id="eErr" style="color:var(--warn);margin-top:10px" role="alert"></p>'+
+    '<div class="row" style="margin-top:14px"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="eSave">Save changes</button></div>');
+  const ep=document.getElementById('eProd');
+  ep.onchange=()=>{document.getElementById('eCon').innerHTML=conOpts(ep.value);document.getElementById('ePack').value=P[ep.value].pack};
+  document.getElementById('eSave').onclick=()=>{
+    const st=document.getElementById('eStart').value,cue=document.getElementById('eCue').value.trim(),pk=Number(document.getElementById('ePack').value),err=document.getElementById('eErr');
+    if(!st||st>key(today())){err.textContent='Pick a start date that is today or earlier.';return}
+    if(!cue){err.textContent='Add a cue, such as "After my shower".';return}
+    if(!(pk>=5&&pk<=400)){err.textContent='Uses per pack should be between 5 and 400.';return}
+    S.product=ep.value;S.concern=document.getElementById('eCon').value;S.start=st;S.anchor=cue;S.packUses=Math.round(pk);
+    save();closeModal();render();toast('Changes saved');
+  };
+}
+
+/* ---------- stop flow ---------- */
+const REASONS=[['nochange','I don\'t see any change'],['irritation','It irritated my skin'],['price','Too expensive for what it does'],['forget','I keep forgetting to use it'],['solved','My concern is sorted'],['other','Something else']];
+const ov=document.getElementById('overlay'),md=document.getElementById('modal');
+let lastFocus=null;
+function openModal(h){lastFocus=document.activeElement;md.innerHTML=h;ov.classList.add('open');const f=md.querySelector('button,textarea,input');if(f)f.focus()}
+function closeModal(){ov.classList.remove('open');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))closeModal()});
+function openStop(){
+  openModal('<h2 id="mTitle">Thinking of stopping?</h2><p class="lede">Tell us why. You\'ll get an honest answer, and the brand gets a reason instead of silence.</p><div class="opts">'+
+    REASONS.map(([k,l])=>'<button class="opt" data-reason="'+k+'"><span><b>'+l+'</b></span></button>').join('')+'</div><button class="btn ghost" style="margin-top:14px" data-close>Not now</button>');
+  md.querySelectorAll('[data-reason]').forEach(b=>b.onclick=()=>stopReply(b.dataset.reason));
+}
+function stopReply(r){
+  const I=info(),{day,E,W,used,n,cons,last}=I;let warn=false,h='';
+  if(r==='nochange'){
+    if(day<E)h='<b>It may be too soon.</b> You are on day '+day+', and most people don\'t see visible change before about day '+E+'. If you can, give it until day '+W+' before deciding.';
+    else if(cons<.6)h='<b>The test hasn\'t been fair yet.</b> You used it '+used+' of the last '+n+' days. Two weeks of regular use would give you a real answer.';
+    else if(day<W)h='<b>You\'re in the window.</b> Changes usually show between day '+E+' and '+W+'. Compare photos before you decide.';
+    else h='<b>Your decision is fair.</b> '+day+' days of regular use with no change is a real answer, not user error. Your note below helps the brand point people with your concern to something that fits.';
+  }else if(r==='irritation'){warn=true;h='<b>Stop using it and rinse the area.</b> If redness, burning or itching continues, talk to a doctor or pharmacist before trying it again.'}
+  else if(r==='price')h='<b>Fair point.</b> If you are seeing results, ask about refill or larger packs. If not, it is reasonable to stop; your note helps the brand understand value.';
+  else if(r==='forget')h='<b>That\'s the most fixable one.</b> Your cue is "'+esc(S.anchor)+'". Try keeping the product right where that happens, and use the 14-day strip to see your streak.';
+  else if(r==='solved')h='<b>Good news.</b> You reached what you came for. If your concern tends to come back, keep a note of what worked and when.';
+  else h='<b>Thanks for telling us.</b> Add a line below so the brand understands what happened.';
+  const rl=REASONS.find(x=>x[0]===r)[1];
+  const lastTxt=last?SCALE.find(x=>x.v===last.v).l:'not rated';
+  const note='Product: '+I.p.name+'\nConcern: '+I.c.label+'\nDay: '+day+'\nUsed: '+used+' of last '+n+' days\nLatest rating: '+lastTxt+'\nReason for stopping: '+rl+'\nComment: ';
+  openModal('<h2 id="mTitle">'+esc(rl)+'</h2><div class="reply '+(warn?'warn':'')+'"><p>'+h+'</p></div>'+
+    '<h3 style="margin-top:20px">Your anonymous note to Be Bodywise</h3><p class="small mute" style="margin:4px 0 10px">No name or number is included. Nothing is sent automatically; copy it to share.</p><textarea id="fb" aria-label="Feedback note">'+esc(note)+'</textarea>'+
+    '<div class="row" style="margin-top:14px"><button class="btn ghost" data-close>Close</button><button class="btn" id="copyFb">Copy note</button></div>');
+  document.getElementById('copyFb').onclick=async()=>{const v=document.getElementById('fb').value;try{await navigator.clipboard.writeText(v);toast('Note copied')}catch(e){const t=document.getElementById('fb');t.focus();t.select();toast('Select all and copy the note')}};
+}
+
+/* ---------- boot ---------- */
+load();loadPhotos();
+if(S&&!(S.product in P&&P[S.product].concerns[S.concern]))S=null;
+render();
+}
+</script>
+</body>
+</html>
